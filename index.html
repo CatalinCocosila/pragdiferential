@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <title>Legea pragului diferențial</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f9f9f9;
+      color: #222;
+      text-align: center;
+      padding: 40px;
+    }
+    h1 {
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+    .formula {
+      font-size: 22px;
+      font-weight: bold;
+      margin: 20px 0;
+    }
+    canvas {
+      margin-top: 30px;
+      background-color: #fff;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+    }
+    .controls {
+      margin-top: 20px;
+    }
+    label, input {
+      font-size: 16px;
+      margin: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Legea pragului diferențial (Weber–Fechner)</h1>
+  <p>Legea afirmă că pentru obținerea creșterii senzației în progresie aritmetică este necesară o creștere a intensității stimulului în progresie geometrică.</p>
+
+  <div class="formula">
+    E = K · log₁₀(x) + C
+  </div>
+
+  <p><strong>E</strong> = senzația<br>
+     <strong>x</strong> = intensitatea stimulului<br>
+     <strong>K</strong>, <strong>C</strong> = constante ale analizatorului</p>
+
+  <canvas id="graph" width="700" height="450"></canvas>
+
+  <div class="controls">
+    <label for="k">K:</label>
+    <input type="number" id="k" value="10" step="0.5">
+    <label for="c">C:</label>
+    <input type="number" id="c" value="0" step="0.5">
+    <button onclick="draw()">Actualizează graficul</button>
+  </div>
+
+  <script>
+    function draw() {
+      const canvas = document.getElementById('graph');
+      const ctx = canvas.getContext('2d');
+      const K = parseFloat(document.getElementById('k').value);
+      const C = parseFloat(document.getElementById('c').value);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // margini
+      const marginLeft = 70;
+      const marginBottom = 50;
+      const top = 30;
+      const right = 30;
+      const width = canvas.width - marginLeft - right;
+      const height = canvas.height - marginBottom - top;
+
+      // axe
+      ctx.beginPath();
+      ctx.moveTo(marginLeft, top + height);
+      ctx.lineTo(marginLeft + width, top + height);
+      ctx.lineTo(marginLeft + width, top);
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // titluri axe
+      ctx.font = "15px Arial";
+      ctx.fillText("Intensitatea stimulului (x)", marginLeft + width / 2 - 80, canvas.height - 10);
+      ctx.save();
+      ctx.translate(25, top + height / 2 + 40);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText("Senzația (E)", 0, 0);
+      ctx.restore();
+
+      // valori și grilaj
+      const xMax = 50;
+      const stepX = 5;
+      const EMax = K * Math.log10(xMax) + C;
+      const stepE = Math.max(1, Math.round(EMax / 10));
+
+      ctx.font = "12px Arial";
+      ctx.strokeStyle = "#ddd";
+      ctx.fillStyle = "#000";
+
+      // grilaj și etichete X
+      for (let x = 0; x <= xMax; x += stepX) {
+        const px = marginLeft + (x / xMax) * width;
+        ctx.beginPath();
+        ctx.moveTo(px, top + height);
+        ctx.lineTo(px, top);
+        ctx.stroke();
+        ctx.fillText(x.toString(), px - 8, top + height + 20);
+      }
+
+      // grilaj și etichete Y
+      for (let e = 0; e <= EMax; e += stepE) {
+        const py = top + height - (e / EMax) * height;
+        ctx.beginPath();
+        ctx.moveTo(marginLeft, py);
+        ctx.lineTo(marginLeft + width, py);
+        ctx.stroke();
+        ctx.fillText(e.toFixed(1), marginLeft - 40, py + 4);
+      }
+
+      // curba E = K log10(x) + C
+      ctx.beginPath();
+      ctx.strokeStyle = "#0077cc";
+      ctx.lineWidth = 2;
+
+      for (let i = 1; i <= xMax * 10; i++) {
+        const x = i / 10;
+        const E = K * Math.log10(x) + C;
+        const px = marginLeft + (x / xMax) * width;
+        const py = top + height - (E / EMax) * height;
+        if (i === 1) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // legendă numerică
+      ctx.fillStyle = "#0077cc";
+      ctx.fillRect(marginLeft + width - 150, top + 20, 15, 15);
+      ctx.fillStyle = "#000";
+      ctx.font = "13px Arial";
+      ctx.fillText("E = K·log₁₀(x) + C", marginLeft + width - 125, top + 32);
+    }
+
+    draw();
+  </script>
+</body>
+</html>
